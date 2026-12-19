@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>TRADERAUU | Gold & BTC Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--line:#23344d;--cyan:#48d9e8;--gold:#f4c66a;--muted:#91a1b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#172744 0,#080d18 55%);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef5ff}
+header{padding:22px 18px 14px;border-bottom:1px solid var(--line)}.brand{font-weight:850;letter-spacing:1.5px;font-size:20px}.sub{color:var(--muted);margin-top:5px;font-size:12px}
+main{max-width:900px;margin:auto;padding:14px;display:grid;gap:13px}.card{background:linear-gradient(145deg,#121f33,#0d1625);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 12px 35px #0005}
+h2{font-size:14px;letter-spacing:1px;margin:0 0 12px;color:#c5d5ea}.price{font-size:30px;font-weight:800}.muted{color:var(--muted)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-size:11px;border:1px solid #2b5262;color:#75e4e9;padding:4px 8px;border-radius:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gold{color:var(--gold)}.cyan{color:var(--cyan)}
+#network{width:100%;height:220px;display:block;background:#07101e;border-radius:12px;border:1px solid #1c3049}
+.feed{max-height:190px;overflow:auto;font:12px ui-monospace,monospace;color:#b6c9dd}.feed div{padding:7px 0;border-bottom:1px solid #1c2b40}
+iframe{width:100%;height:360px;border:0;border-radius:10px;background:#080d18}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.status{font-size:12px;color:#9fb3c9}footer{text-align:center;padding:10px 20px 25px;color:#71829a;font-size:11px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.price{font-size:27px}iframe{height:330px}}
+</style>
+</head>
+<body>
+<header><div class="brand">TRADERAUU <span class="cyan">INTELLIGENCE</span></div><div class="sub">GOLD & BTC MARKET MONITOR · LIVE TEST</div></header>
+<main>
+<section class="grid">
+<div class="card"><div class="row"><h2>BITCOIN · BTCUSDT</h2><span class="tag" id="btcStatus">CONNECTING</span></div><div class="price cyan" id="btcPrice">กำลังเชื่อมต่อ…</div><div class="status" id="btcChange">Binance public trade stream</div></div>
+<div class="card"><div class="row"><h2>GOLD · XAUUSD</h2><span class="tag">TRADINGVIEW</span></div><div class="price gold">ดูกราฟสดด้านล่าง</div><div class="status">ราคาอ้างอิงจากกราฟ TradingView</div></div>
+</section>
+<section class="card"><div class="row"><h2>MARKET NETWORK</h2><span class="tag">VISUAL MONITOR</span></div><canvas id="network"></canvas><p class="note">ภาพเครือข่ายนี้เป็น visualization สำหรับทดสอบหน้าเว็บ ยังไม่ใช่ AI crawler หรือการวิเคราะห์สัญญาณซื้อขายจริง</p></section>
+<section class="card"><h2>XAUUSD · GOLD CHART</h2><iframe title="TradingView XAUUSD chart" src="https://s.tradingview.com/widgetembed/?frameElementId=tv_gold&symbol=OANDA%3AXAUUSD&interval=5&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=080d18&theme=dark&style=1&timezone=Asia%2FBangkok&withdateranges=1&hideideas=1& studies=[]" allowfullscreen></iframe><p class="note">หมายเหตุ: แหล่งราคา TradingView อาจต่างจากโบรกเกอร์ของคุณ และเงื่อนไขการหน่วงเวลาขึ้นกับผู้ให้บริการข้อมูล</p></section>
+<section class="card"><div class="row"><h2>BTC LIVE EVENT FEED</h2><span class="tag">PUBLIC DATA</span></div><div class="feed" id="feed"><div>รอข้อมูลธุรกรรม BTC จาก Binance…</div></div></section>
+</main>
+<footer>TRADERAUU LIVE TEST · ไม่ใช่คำแนะนำการลงทุน</footer>
+<script>
+const price=document.getElementById('btcPrice'),statusEl=document.getElementById('btcStatus'),feed=document.getElementById('feed');let ws,tries=0,last=0;
+function connect(){statusEl.textContent='CONNECTING';try{ws=new WebSocket('wss://stream.binance.com:9443/ws/btcusdt@trade');ws.onopen=()=>{tries=0;statusEl.textContent='LIVE';statusEl.style.color='#69e6a5'};ws.onmessage=e=>{const d=JSON.parse(e.data),p=Number(d.p);price.textContent=p.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});const side=d.m?'SELL':'BUY';const t=new Date(Number(d.T)).toLocaleTimeString();const item=document.createElement('div');item.textContent=`${t} · ${side} · ${p.toFixed(2)} USDT · ${Number(d.q).toFixed(5)} BTC`;if(feed.firstElementChild?.textContent.startsWith('รอข้อมูล'))feed.innerHTML='';feed.prepend(item);while(feed.children.length>30)feed.lastChild.remove();last=Date.now()};ws.onerror=()=>{statusEl.textContent='CONNECTION ISSUE'};ws.onclose=()=>{statusEl.textContent='RECONNECTING';setTimeout(connect,Math.min(15000,2000+tries++*1500))}}catch(e){statusEl.textContent='UNAVAILABLE';setTimeout(connect,8000)}}
+connect();
+const c=document.getElementById('network'),ctx=c.getContext('2d');let nodes=[];
+function draw(){const w=c.clientWidth,h=c.clientHeight,dpr=devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(!nodes.length)nodes=Array.from({length:23},(_,i)=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:i===0?7:2+Math.random()*2}));ctx.clearRect(0,0,w,h);nodes.forEach((n,i)=>{n.x+=n.vx;n.y+=n.vy;if(n.x<8||n.x>w-8)n.vx*=-1;if(n.y<8||n.y>h-8)n.vy*=-1;nodes.forEach((m,j)=>{if(j<=i)return;let dx=n.x-m.x,dy=n.y-m.y,dist=Math.hypot(dx,dy);if(dist<105){ctx.strokeStyle=`rgba(62,205,226,${(1-dist/105)*.42})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke()}});ctx.fillStyle=i===0?'#f4c66a':'#4bd8e6';ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#d8e8f7';ctx.font='11px sans-serif';ctx.fillText('TRADERAUU HUB',12,18);requestAnimationFrame(draw)}
+draw();window.addEventListener('resize',()=>{nodes=[]});
+</script>
+</body></html>
